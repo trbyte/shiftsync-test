@@ -1,0 +1,2 @@
+CREATE TABLE accounts (id SERIAL PRIMARY KEY, name TEXT, nick TEXT);
+CREATE TABLE junk (id INT);

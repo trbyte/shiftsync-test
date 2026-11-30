@@ -1,0 +1,9 @@
+export const a = () => fetch('/api/users');
+export const b = (id) => fetch(`/api/users/${id}`);
+export const c = () => fetch('/api/posts');
+export const d = () => fetch('/v2/tags');
+export const e = () => fetch('/v2/notes');
+export const f = () => fetch('/admin/dashboard');
+export const g = () => fetch('/api/stats');
+export const h = (id) => fetch(`/api/users/${id}/`);
+export const i = () => fetch('/api/users/');

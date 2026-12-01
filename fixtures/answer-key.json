@@ -1,0 +1,355 @@
+{
+  "_schema": {
+    "kind": "seed (expects the listed findings) | should-pass (expects zero findings)",
+    "expectedFindings[]": {
+      "rule": "required: CR-1..CR-5, DR-1..DR-4, XR-1",
+      "seed": "optional seeded-error class (SE-01, SE-02, SE-03)",
+      "table / column": "DR rules and XR-1",
+      "method / path": "route rules (CR-1..CR-5); any :param segment matches any :param segment",
+      "field": "request/response field name (CR-4, CR-5, XR-1)",
+      "columnType / valueType": "DR-3 type classes (numeric | boolean | uuid | text)",
+      "severity": "error | warning",
+      "expectedSuggestion": "the 'did you mean' candidate, checked against the 0.85 Jaro-Winkler threshold"
+    },
+    "expectedExit": "CLI exit code; defaults to 1 if any expected finding has severity error (default error), else 0",
+    "expectedUnverifiable": "count of unverifiable-call + unverifiable-query notes",
+    "expectedNotes[]": "{ kind, reason?, count? } that must be present",
+    "forbiddenNotes[]": "note kinds that must not appear",
+    "matching": "only the fields present in an expected finding are compared"
+  },
+
+  "vs1-pass": { "kind": "should-pass", "expectedFindings": [] },
+  "vs1-fail": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "DR-2", "table": "users", "column": "fullname", "expectedSuggestion": "full_name" }
+    ]
+  },
+  "vs1-case": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "DR-2", "table": "users", "column": "fullName", "expectedSuggestion": "full_name" }
+    ]
+  },
+  "vs1-alias": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "DR-2", "table": "orders", "column": "totl", "expectedSuggestion": "total" }
+    ]
+  },
+  "vs1-skip": { "kind": "should-pass", "expectedFindings": [], "expectedUnverifiable": 1 },
+
+  "seed-cr1-missing-endpoint": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "CR-1", "seed": "SE-01", "method": "GET", "path": "/api/categories", "severity": "error" }
+    ]
+  },
+  "seed-cr1-user-singular": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "CR-1", "seed": "SE-01", "method": "GET", "path": "/api/user", "severity": "error" }
+    ]
+  },
+  "seed-cr2-post-to-get": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "CR-2", "method": "POST", "path": "/api/health", "severity": "error" }]
+  },
+  "seed-cr2-delete-to-put": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "CR-2", "method": "DELETE", "path": "/api/items/:param", "severity": "error" }]
+  },
+  "seed-cr3-extra-segment": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "CR-3", "seed": "SE-01", "method": "GET", "path": "/api/users/:param/profile", "severity": "error" }
+    ]
+  },
+  "seed-cr3-missing-segment": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "CR-3", "method": "GET", "path": "/api/orders/:param", "severity": "error" }]
+  },
+  "seed-dr1-select-missing-table": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "DR-1", "table": "user_profiles", "severity": "error" }]
+  },
+  "seed-dr1-insert-missing-table": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "DR-1", "table": "audit_log", "severity": "error" }]
+  },
+  "seed-dr4-insert-omits": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "DR-4", "table": "users", "column": "full_name", "severity": "error" }]
+  },
+  "seed-dr4-update-null": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "DR-4", "table": "users", "column": "full_name", "severity": "error" }]
+  },
+
+  "seed-se02-uuid-literal": {
+    "kind": "seed",
+    "expectedFindings": [
+      {
+        "rule": "DR-3",
+        "seed": "SE-02",
+        "table": "users",
+        "column": "id",
+        "columnType": "uuid",
+        "valueType": "string",
+        "severity": "error"
+      }
+    ]
+  },
+  "seed-se02-uuid-param": {
+    "kind": "seed",
+    "expectedFindings": [
+      {
+        "rule": "DR-3",
+        "seed": "SE-02",
+        "table": "users",
+        "column": "id",
+        "columnType": "uuid",
+        "valueType": "string",
+        "severity": "error"
+      }
+    ]
+  },
+  "seed-dr3-severity": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "DR-3", "table": "users", "column": "id", "columnType": "uuid", "severity": "error" },
+      { "rule": "DR-3", "table": "users", "column": "id", "columnType": "uuid", "severity": "warning" }
+    ]
+  },
+  "seed-cr4-typo": {
+    "kind": "seed",
+    "expectedFindings": [
+      {
+        "rule": "CR-4",
+        "method": "POST",
+        "path": "/api/users",
+        "field": "nmae",
+        "severity": "warning",
+        "expectedSuggestion": "name"
+      }
+    ]
+  },
+  "seed-cr4-unread-key": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "CR-4", "method": "POST", "path": "/api/posts", "field": "published", "severity": "warning" }
+    ]
+  },
+  "seed-cr5-fetch-missing-field": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "CR-5", "method": "GET", "path": "/api/profile", "field": "avatar", "severity": "warning" }
+    ]
+  },
+  "seed-cr5-axios-missing-field": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "CR-5", "method": "GET", "path": "/api/settings", "field": "timezone", "severity": "warning" }
+    ]
+  },
+  "seed-se03-select-omits": {
+    "kind": "seed",
+    "expectedFindings": [
+      {
+        "rule": "XR-1",
+        "seed": "SE-03",
+        "field": "createdAt",
+        "table": "users",
+        "column": "created_at",
+        "severity": "warning"
+      }
+    ]
+  },
+  "seed-se03-result-rows": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "XR-1", "seed": "SE-03", "field": "email", "table": "members", "column": "email", "severity": "warning" }
+    ]
+  },
+
+  "pass-full-url": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-fetch-options": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-insert-select": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-identity": { "kind": "should-pass", "expectedFindings": [], "forbiddenNotes": ["unparseable-ddl"] },
+  "pass-route-literal-param": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-user-vs-users": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-fetch-variable": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedUnverifiable": 2,
+    "expectedNotes": [{ "kind": "unverifiable-call", "reason": "variable-indirection", "count": 2 }]
+  },
+  "pass-uuid-valid": { "kind": "should-pass", "expectedFindings": [] },
+
+  "seed-cr4-required-validated": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "CR-4", "method": "POST", "path": "/api/login", "field": "password", "severity": "warning" }
+    ]
+  },
+  "seed-cr4-required-notnull": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "CR-4", "method": "POST", "path": "/api/notes", "field": "content", "severity": "warning" }
+    ]
+  },
+  "seed-xr1-no-such-column": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "XR-1", "field": "discount", "table": "products", "severity": "warning" }]
+  },
+  "pass-response-fields": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-contract-skips": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [
+      { "kind": "unresolved-body-contract", "count": 1 },
+      { "kind": "unresolved-response-use", "count": 1 },
+      { "kind": "unresolved-response-shape", "count": 1 }
+    ]
+  },
+  "pass-esm-mount": { "kind": "should-pass", "expectedFindings": [] },
+
+  "pass-http-client-skip": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [{ "kind": "unrecognized-http-client", "count": 2 }]
+  },
+  "pass-no-backend": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [{ "kind": "backend-not-located", "count": 1 }]
+  },
+  "pass-no-schema": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [
+      { "kind": "no-schema", "count": 1 },
+      { "kind": "frontend-not-located", "count": 1 }
+    ]
+  },
+  "pass-external-url": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [{ "kind": "external-url", "reason": "external-url", "count": 1 }]
+  },
+  "pass-ignores-tests": { "kind": "should-pass", "expectedFindings": [], "expectedUnverifiable": 0 },
+  "pass-orm-skip": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [{ "kind": "orm-detected", "count": 1 }]
+  },
+  "pass-cte": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [{ "kind": "cte-column-skip" }],
+    "forbiddenNotes": ["unknown-table-skip"]
+  },
+  "pass-subquery-where": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-route-chain-app": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-route-chain-router": { "kind": "should-pass", "expectedFindings": [] },
+  "seed-updatebad": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "DR-2", "table": "users", "column": "nonexistent", "severity": "error" }]
+    },
+
+  "pass-nested-router": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-router-two-mounts": { "kind": "should-pass", "expectedFindings": [] },
+  "seed-cr1-nested-router": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "CR-1", "method": "GET", "path": "/orders", "severity": "error" }]
+  },
+  "pass-orderby-alias": { "kind": "should-pass", "expectedFindings": [] },
+  "seed-dr2-orderby-typo": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "DR-2", "table": "users", "column": "nmae", "expectedSuggestion": "name", "severity": "error" }]
+  },
+  "pass-update-from": { "kind": "should-pass", "expectedFindings": [], "forbiddenNotes": ["unknown-table-skip"] },
+  "seed-dr2-update-from": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "DR-2", "table": "posts", "column": "titel", "expectedSuggestion": "title", "severity": "error" }]
+  },
+  "pass-route-path-syntax": { "kind": "should-pass", "expectedFindings": [] },
+  "seed-cr2-path-array": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "CR-2", "method": "POST", "path": "/api/health", "severity": "error" }]
+  },
+  "pass-route-unreadable-path": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [{ "kind": "unresolved-route-path", "count": 2 }]
+  },
+  "pass-middleware-mount": { "kind": "should-pass", "expectedFindings": [] },
+
+  "pass-ddl-pgdump": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "forbiddenNotes": ["unparseable-ddl", "unknown-table-skip"]
+  },
+  "seed-migrations-drop-notnull": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "DR-1", "table": "accounts", "severity": "error" },
+      { "rule": "DR-1", "table": "junk", "severity": "error" },
+      { "rule": "DR-2", "table": "members", "column": "nick", "severity": "error" },
+      { "rule": "DR-4", "table": "members", "column": "name", "severity": "error" }
+    ]
+  },
+  "seed-dr2-view-typo": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "DR-2", "table": "order_totals", "column": "totl", "expectedSuggestion": "total", "severity": "error" }]
+  },
+  "pass-mount-computed-prefix": { "kind": "should-pass", "expectedFindings": [] },
+  "pass-mount-module-member": { "kind": "should-pass", "expectedFindings": [] },
+  "seed-cr1-computed-prefix": {
+    "kind": "seed",
+    "expectedFindings": [{ "rule": "CR-1", "method": "GET", "path": "/api/v1/users", "severity": "error" }]
+  },
+  "pass-client-methods": {
+    "kind": "should-pass",
+    "expectedFindings": [],
+    "expectedNotes": [{ "kind": "unverifiable-call", "reason": "dynamic-method", "count": 2 }]
+  },
+  "pass-sql-idioms": { "kind": "should-pass", "expectedFindings": [], "forbiddenNotes": ["unparseable-sql", "unknown-table-skip"] },
+  "seed-dr2-sql-idioms": {
+    "kind": "seed",
+    "expectedFindings": [
+      { "rule": "DR-2", "table": "users", "column": "nmae", "expectedSuggestion": "name", "severity": "error" },
+      { "rule": "DR-2", "table": "users", "column": "emial", "expectedSuggestion": "email", "severity": "error" }
+    ]
+  },
+  "pass-migrations-natural-order": {"kind": "should-pass", "expectedFindings": []},
+  "seed-dr2-migrations-natural-order": {"kind": "seed", "expectedFindings": [{"rule": "DR-2", "table": "users", "column": "email", "expectedSuggestion": "email_address", "severity": "error"}]},
+  "pass-migrations-rollback": {"kind": "should-pass", "expectedFindings": [], "forbiddenNotes": ["schema-no-tables"]},
+  "pass-migrations-root-folder": {"kind": "should-pass", "expectedFindings": []},
+  "seed-dr2-migrations-root-folder": {"kind": "seed", "expectedFindings": [{"rule": "DR-2", "table": "users", "column": "emial", "expectedSuggestion": "email", "severity": "error"}]},
+  "pass-ddl-unreadable-table": {"kind": "should-pass", "expectedFindings": [], "expectedNotes": [{"kind": "view-column-skip"}]},
+  "seed-dr1-beside-unreadable-table": {"kind": "seed", "expectedFindings": [{"rule": "DR-1", "table": "bookingz", "severity": "error"}, {"rule": "DR-2", "table": "users", "column": "nmae", "expectedSuggestion": "name", "severity": "error"}], "expectedNotes": [{"kind": "unparseable-ddl"}, {"kind": "view-column-skip"}]},
+  "pass-static-and-catch-all": {"kind": "should-pass", "expectedFindings": [], "expectedNotes": [{"kind": "catch-all-route-skip", "count": 3}]},
+  "seed-cr2-beside-catch-all": {"kind": "seed", "expectedFindings": [{"rule": "CR-2", "method": "POST", "path": "/api/users", "severity": "error"}], "expectedNotes": [{"kind": "catch-all-route-skip", "count": 1}]},
+  "seed-cr1-static-only": {"kind": "seed", "expectedFindings": [{"rule": "CR-1", "method": "GET", "path": "/api/userz", "severity": "error"}], "expectedNotes": [{"kind": "static-asset-skip", "count": 2}]},
+  "pass-mount-multiple-routers": {"kind": "should-pass", "expectedFindings": []},
+  "seed-cr1-multiple-routers": {"kind": "seed", "expectedFindings": [{"rule": "CR-1", "method": "GET", "path": "/api/notes", "severity": "error"}]},
+  "pass-axios-instances": {"kind": "should-pass", "expectedFindings": [], "expectedNotes": [{"kind": "unrecognized-http-client", "count": 1}]},
+  "seed-cr1-axios-instance": {"kind": "seed", "expectedFindings": [{"rule": "CR-1", "method": "GET", "path": "/api/taks", "severity": "error"}]},
+  "pass-pg-query-config": {"kind": "should-pass", "expectedFindings": [], "expectedUnverifiable": 1},
+  "seed-dr2-pg-query-config": {"kind": "seed", "expectedFindings": [{"rule": "DR-2", "table": "tblaccount", "column": "account_nmae", "expectedSuggestion": "account_name", "severity": "error"}, {"rule": "DR-2", "table": "tblaccount", "column": "balanse", "expectedSuggestion": "balance", "severity": "error"}]},
+  "pass-ddl-pgdump-defaults": {"kind": "should-pass", "expectedFindings": [], "forbiddenNotes": ["unparseable-ddl"]},
+  "seed-dr4-pgdump-drop-default": {"kind": "seed", "expectedFindings": [{"rule": "DR-4", "table": "tags", "column": "label", "severity": "error"}]},
+  "pass-backend-in-src": {"kind": "should-pass", "expectedFindings": [], "forbiddenNotes": ["backend-not-located"]},
+  "seed-cr1-backend-in-src": {"kind": "seed", "expectedFindings": [{"rule": "CR-1", "method": "GET", "path": "/api/task", "severity": "error"}]},
+  "seed-cr4-delete-body": {"kind": "seed", "expectedFindings": [{"rule": "CR-4", "method": "DELETE", "path": "/api/items/:param", "severity": "warning"}, {"rule": "CR-4", "method": "DELETE", "path": "/api/items", "severity": "warning"}]},
+  "pass-axios-delete-config": {"kind": "should-pass", "expectedFindings": []},
+  "seed-dr3-numeric": {"kind": "seed", "expectedFindings": [{"rule": "DR-3", "table": "orders", "column": "quantity", "columnType": "numeric", "severity": "error"}, {"rule": "DR-3", "table": "orders", "column": "quantity", "columnType": "numeric", "severity": "warning"}, {"rule": "DR-3", "table": "orders", "column": "total", "columnType": "numeric", "severity": "error"}, {"rule": "DR-3", "table": "orders", "column": "note", "columnType": "text", "severity": "error"}]},
+  "seed-dr3-boolean": {"kind": "seed", "expectedFindings": [{"rule": "DR-3", "table": "orders", "column": "paid", "columnType": "boolean", "severity": "error"}, {"rule": "DR-3", "table": "orders", "column": "paid", "columnType": "boolean", "severity": "error"}]},
+  "pass-dr3-numeric-boolean": {"kind": "should-pass", "expectedFindings": []},
+  "seed-ts-backend": {"kind": "seed", "expectedFindings": [{"rule": "CR-1", "method": "GET", "path": "/api/ghosts", "severity": "error"}, {"rule": "DR-2", "table": "users", "column": "nmae", "expectedSuggestion": "name", "severity": "error"}, {"rule": "CR-4", "method": "POST", "path": "/api/users", "field": "emial", "expectedSuggestion": "email", "severity": "warning"}]},
+  "pass-ts-backend": {"kind": "should-pass", "expectedFindings": [], "forbiddenNotes": ["unparseable-js", "unparseable-route-file", "backend-no-routes"]},
+  "pass-unparsed-route-file": {"kind": "should-pass", "expectedFindings": [], "expectedNotes": [{"kind": "unparsed-route-file-skip", "count": 2}]},
+  "seed-cr1-beside-unparsed-route-file": {"kind": "seed", "expectedFindings": [{"rule": "CR-1", "method": "GET", "path": "/api/ghosts", "severity": "error"}]},
+  "pass-computed-member-call": {"kind": "should-pass", "expectedFindings": []}
+}

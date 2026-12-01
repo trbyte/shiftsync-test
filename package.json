@@ -1,0 +1,32 @@
+{
+    "name": "thesis",
+    "version": "1.0.0",
+    "description": "",
+    "main": "src/check.js",
+    "bin": {
+        "shiftsync": "bin/shiftsync.js"
+    },
+    "directories": {
+        "test": "test"
+    },
+    "scripts": {
+        "test": "node test/unit.js",
+        "test:ai": "node test/ai-client.test.js",
+        "check": "node bin/shiftsync.js check",
+        "watch": "node bin/shiftsync.js watch"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "dependencies": {
+        "@babel/parser": "^8.0.7",
+        "@babel/traverse": "^8.0.7",
+        "acorn": "^8.18.0",
+        "acorn-walk": "^8.3.5",
+        "chalk": "^6.0.1",
+        "chokidar": "^5.0.0",
+        "jaro-winkler": "^0.2.8",
+        "node-sql-parser": "^5.4.0"
+    }
+}

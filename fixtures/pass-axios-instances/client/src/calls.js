@@ -1,0 +1,15 @@
+import axios from "./api/axios";
+import RestaurantFinder from "./api/RestaurantFinder";
+import { api } from "./api/named";
+import http from "./lib/http";
+import realAxios from "axios";
+const local = realAxios.create({ baseURL: "/api" });
+export const a = () => axios.get("/tasks");
+export const b = (id) => axios.get(`/tasks/${id}`);
+export const c = (t) => axios.post("/tasks", t);
+export const d = () => RestaurantFinder.get("/");
+export const e = (id) => RestaurantFinder.get(`/${id}`);
+export const f = () => api.get("/health");
+export const g = () => local.get("/tasks");
+export const h = () => http.get("/whatever");
+export const i = () => realAxios.get("/api/health");

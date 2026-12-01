@@ -1,0 +1,1 @@
+CREATE TABLE tblaccount (id SERIAL PRIMARY KEY, user_id INT NOT NULL, account_name TEXT NOT NULL, balance NUMERIC NOT NULL DEFAULT 0);

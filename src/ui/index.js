@@ -103,8 +103,7 @@ async function welcomeScreen(result, targets, { onReady = null } = {}) {
     const buildOptions = (n) =>
         n && testDev
             ? [
-                //   { label: "Test", value: "test", keepsKeyboard: true },
-                  { label: "Dev", value: "dev", keepsKeyboard: true },
+                  { label: "Test", value: "test", keepsKeyboard: true },
                   { label: "Exit", value: "exit", quit: true },
               ]
             : n
